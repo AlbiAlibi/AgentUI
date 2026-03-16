@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentUI</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="app-window">
+      <header class="app-header">
+        <h1>AgentUI</h1>
+        <p>Strict RAG from local documentation</p>
+      </header>
+
+      <section id="chatLog" class="chat-log"></section>
+
+      <form id="chatForm" class="chat-form">
+        <textarea id="chatInput" placeholder="Ask from project docs..." rows="3"></textarea>
+        <button type="submit">Send</button>
+      </form>
+
+      <section class="functions-panel">
+        <div class="functions-header">
+          <h2>Project Functions</h2>
+          <button id="refreshExplainBtn" type="button">Refresh AI Explanations</button>
+        </div>
+        <select id="functionSelect"></select>
+        <pre id="functionExplain" class="function-explain"></pre>
+        <button id="runFunctionBtn" type="button">Run Selected Function</button>
+      </section>
+    </main>
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

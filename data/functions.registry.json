@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "functions": [
+    {
+      "id": "project.health-check",
+      "name": "Health Check",
+      "description": "Validate that AgentUI backend API is reachable.",
+      "explanation": "",
+      "enabled": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "id": "docs.trigger-ingest",
+      "name": "Ingest Documentation",
+      "description": "Describe how to trigger markdown ingestion from E:\\AIAgent into ChromaDB.",
+      "explanation": "",
+      "enabled": true,
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  ]
+}

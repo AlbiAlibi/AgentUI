@@ -1,0 +1,21 @@
+{
+  "name": "agentui",
+  "version": "1.0.0",
+  "description": "Windowed chat UI with strict RAG, MCP, ChromaDB, and Ollama.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "dev": "node server/index.js",
+    "start": "node server/index.js",
+    "ingest": "node scripts/ingest-docs.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.17.0",
+    "chromadb": "^3.1.5",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "glob": "^11.0.3",
+    "zod": "^4.1.11"
+  }
+}
