@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { glob } from "glob";
-import { config, toFileUrl } from "../server/config.js";
+import { config, toFileUrl, toPublicDocUrl } from "../server/config.js";
 import { getCollection } from "../server/rag/chroma.js";
 import { embedText } from "../server/services/ollama.js";
 
@@ -24,6 +24,20 @@ function splitIntoChunks(text) {
   return chunks;
 }
 
+function extractTitle(markdown, filePath) {
+  const frontmatterMatch = markdown.match(/^---\n([\s\S]*?)\n---/);
+  if (frontmatterMatch) {
+    const titleMatch = frontmatterMatch[1].match(/^title:\s*(.+)$/im);
+    if (titleMatch?.[1]) {
+      return titleMatch[1].trim().replace(/^["']|["']$/g, "");
+    }
+  }
+
+  const headingMatch = markdown.match(/^#\s+(.+)$/m);
+  if (headingMatch?.[1]) return headingMatch[1].trim();
+  return path.basename(filePath).replace(/\.md$/i, "");
+}
+
 async function readMarkdownFiles(rootDir) {
   const pattern = path.join(rootDir, "**/*.md").replace(/\\/g, "/");
   return glob(pattern, {
@@ -39,7 +53,11 @@ async function ingest() {
   let totalChunks = 0;
   for (const filePath of files) {
     const source = await fs.readFile(filePath, "utf8");
+    const title = extractTitle(source, filePath);
     const chunks = splitIntoChunks(source);
+    const sourceRelativePath = path.relative(config.docsRoot, filePath).replace(/\\/g, "/");
+    const sourceWebUri = toPublicDocUrl(filePath);
+    const sourceViewerUri = `/viewer?path=${encodeURIComponent(sourceRelativePath)}`;
 
     if (chunks.length === 0) continue;
 
@@ -56,6 +74,10 @@ async function ingest() {
       metadatas.push({
         sourcePath: filePath,
         sourceUri: toFileUrl(filePath),
+        sourceViewerUri,
+        sourceWebUri: sourceWebUri || "",
+        sourceRelativePath,
+        sourceTitle: title,
         chunkId: String(i),
       });
       embeddings.push(await embedText(chunk));

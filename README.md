@@ -25,3 +25,14 @@ JavaScript chat application with:
 3. Run `npm install`
 4. Run `npm run ingest`
 5. Run `npm run dev`
+
+## After PC Restart
+
+Start services in two separate PowerShell terminals:
+
+1. Terminal A (ChromaDB):
+   - `cd E:\Documents\PythonProjects\AgentUI`
+   - `& "$env:LocalAppData\Programs\Python\Python312\Scripts\chroma.exe" run --host 127.0.0.1 --port 8000 --path "E:\Documents\PythonProjects\AgentUI\data\chroma"`
+2. Terminal B (AgentUI app):
+   - `cd E:\Documents\PythonProjects\AgentUI`
+   - `npm run dev`

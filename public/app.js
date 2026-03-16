@@ -8,10 +8,57 @@ const refreshExplainBtn = document.querySelector("#refreshExplainBtn");
 
 let registry = { functions: [] };
 
-function addMessage(role, text) {
+function isLink(value) {
+  return /^https?:\/\//i.test(value) || /^file:\/\//i.test(value) || /^\//.test(value);
+}
+
+function addAssistantCitations(container, citations) {
+  if (!Array.isArray(citations) || citations.length === 0) return;
+
+  const title = document.createElement("div");
+  title.className = "msg-citations-title";
+  title.textContent = "Citations:";
+  container.appendChild(title);
+
+  const list = document.createElement("ul");
+  list.className = "msg-citations";
+
+  for (const citation of citations) {
+    const item = document.createElement("li");
+    const label = citation?.sourceLabel || citation?.sourcePath || citation?.sourceUri || "source";
+    const uri = citation?.sourceUri || "";
+
+    if (isLink(uri)) {
+      const link = document.createElement("a");
+      link.href = uri;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = label;
+      item.appendChild(link);
+    } else {
+      item.textContent = label;
+    }
+
+    list.appendChild(item);
+  }
+
+  container.appendChild(list);
+}
+
+function addMessage(role, text, citations = []) {
   const el = document.createElement("article");
   el.className = `msg ${role}`;
-  el.textContent = text;
+
+  if (role === "assistant") {
+    const body = document.createElement("div");
+    body.className = "msg-body";
+    body.textContent = text;
+    el.appendChild(body);
+    addAssistantCitations(el, citations);
+  } else {
+    el.textContent = text;
+  }
+
   chatLog.appendChild(el);
   chatLog.scrollTop = chatLog.scrollHeight;
 }
@@ -55,7 +102,7 @@ chatForm.addEventListener("submit", async (event) => {
     });
     const data = await response.json();
     if (!response.ok) throw new Error(data.error || "Chat error");
-    addMessage("assistant", data.answer);
+    addMessage("assistant", data.answer, data.citations || []);
   } catch (error) {
     addMessage("assistant", `Error: ${error.message}`);
   }

@@ -1,4 +1,5 @@
 import path from "node:path";
+import fs from "node:fs/promises";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import express from "express";
@@ -20,7 +21,51 @@ app.use(cors());
 app.use(express.json({ limit: "2mb" }));
 app.use(express.static(path.resolve("public")));
 
+function toSafeAbsoluteDocPath(relativeDocPath) {
+  const normalized = `${relativeDocPath || ""}`.replace(/\\/g, "/").replace(/^\/+/, "");
+  const root = path.resolve(config.docsRoot);
+  const absolute = path.resolve(root, normalized);
+  const rootWithSep = `${root}${path.sep}`;
+  if (absolute !== root && !absolute.startsWith(rootWithSep)) return null;
+  if (!absolute.toLowerCase().endsWith(".md")) return null;
+  return absolute;
+}
+
 const execFileAsync = promisify(execFile);
+const STARTUP_TEST_COMMANDS = new Set(["ready to work", "are you ready to work"]);
+
+function normalizeCommand(text) {
+  return text
+    .toLowerCase()
+    .replace(/[?!.,;:]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function isStartupTestCommand(message) {
+  return STARTUP_TEST_COMMANDS.has(normalizeCommand(message));
+}
+
+async function buildStartupTestAnswer() {
+  const [chroma, ollama] = await Promise.all([healthCheckChroma(), healthCheckOllama()]);
+  const ok = chroma && ollama;
+  const readiness = ok
+    ? "Ready to work. Initialization test passed."
+    : "Initialization check failed. One or more required services are offline.";
+
+  return {
+    answer: [
+      readiness,
+      `- ChromaDB: ${chroma ? "online" : "offline"}`,
+      `- Ollama: ${ollama ? "online" : "offline"}`,
+      "Use this command as a startup test before normal documentation questions.",
+    ].join("\n"),
+    citations: [],
+    chunksUsed: 0,
+    refused: false,
+    startupCheck: { ok, chroma, ollama },
+  };
+}
 
 async function runIngestionScript() {
   const scriptPath = path.resolve("scripts/ingest-docs.js");
@@ -32,10 +77,35 @@ app.get("/api/health", async (_req, res) => {
   res.json({ ok: chroma && ollama, chroma, ollama });
 });
 
+app.get("/api/docs/view", async (req, res) => {
+  try {
+    const relativePath = `${req.query.path || ""}`;
+    const absolutePath = toSafeAbsoluteDocPath(relativePath);
+    if (!absolutePath) {
+      return res.status(400).json({ error: "Invalid documentation path." });
+    }
+
+    const content = await fs.readFile(absolutePath, "utf8");
+    const relative = path.relative(path.resolve(config.docsRoot), absolutePath).replace(/\\/g, "/");
+    return res.json({ ok: true, path: relative, content });
+  } catch (error) {
+    return res.status(404).json({ ok: false, error: "Documentation file not found." });
+  }
+});
+
+app.get("/viewer", (_req, res) => {
+  res.sendFile(path.resolve("public/viewer.html"));
+});
+
 app.post("/api/chat", async (req, res) => {
   try {
     const message = `${req.body?.message || ""}`.trim();
     if (!message) return res.status(400).json({ error: "message is required" });
+
+    if (isStartupTestCommand(message)) {
+      const startup = await buildStartupTestAnswer();
+      return res.json(startup);
+    }
 
     const chunks = await retrieveContext(message);
     const answer = await buildStrictAnswer(message, chunks);

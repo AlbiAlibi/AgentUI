@@ -52,6 +52,10 @@ body {
   white-space: pre-wrap;
 }
 
+.msg-body {
+  white-space: pre-wrap;
+}
+
 .msg.user {
   align-self: flex-end;
   background: #2563eb;
@@ -60,6 +64,21 @@ body {
 .msg.assistant {
   align-self: flex-start;
   background: #374151;
+}
+
+.msg-citations-title {
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+.msg-citations {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.msg-citations a {
+  color: #93c5fd;
+  text-decoration: underline;
 }
 
 .chat-form {

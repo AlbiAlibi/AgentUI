@@ -8,7 +8,7 @@ __pycache__/
 venv/
 env/
 .env
-
+*.zip
 # Distribution / packaging
 build/
 dist/
@@ -26,3 +26,7 @@ htmlcov/
 # OS files
 .DS_Store
 Thumbs.db
+
+
+*.zip
+ChemInfoDoc/

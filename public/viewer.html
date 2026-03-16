@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AgentUI Markdown Viewer</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <style>
+      .viewer {
+        width: min(1100px, 96vw);
+        height: min(900px, 94vh);
+        background: #1f2937;
+        border: 1px solid #374151;
+        border-radius: 16px;
+        padding: 16px;
+        display: grid;
+        grid-template-rows: auto 1fr;
+        gap: 12px;
+      }
+
+      .viewer-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .viewer-path {
+        color: #9ca3af;
+        word-break: break-all;
+      }
+
+      .viewer-markdown {
+        border: 1px solid #374151;
+        border-radius: 12px;
+        background: #111827;
+        padding: 12px;
+        overflow: auto;
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="viewer">
+      <header class="viewer-head">
+        <div>
+          <h1>Local Markdown Viewer</h1>
+          <div id="viewerPath" class="viewer-path"></div>
+        </div>
+        <a href="/">Back to chat</a>
+      </header>
+      <pre id="viewerContent" class="viewer-markdown"></pre>
+    </main>
+    <script src="/viewer.js" type="module"></script>
+  </body>
+</html>

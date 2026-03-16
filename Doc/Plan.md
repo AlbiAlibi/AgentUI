@@ -138,9 +138,23 @@ Use environment variables:
 - `CHROMA_URL=http://127.0.0.1:8000`
 - `CHROMA_COLLECTION=agentui_docs`
 - `OLLAMA_BASE_URL=http://<LAN_PC_IP>:11434`
-- `OLLAMA_CHAT_MODEL=llama3.1:8b`
+- `OLLAMA_CHAT_MODEL=qwen2.5-coder:32b-instruct-q4_K_M`
 - `OLLAMA_EMBED_MODEL=nomic-embed-text`
 - `TOP_K=6`
+
+Deployment note (2026-03-16):
+
+- Remote Ollama host configured and verified at `http://134.21.16.232:11434` (`CHIMPC051410.unifr.ch`)
+- Windows Firewall inbound rule created for TCP `11434` (Domain/Private)
+- `OLLAMA_HOST` configured as `0.0.0.0:11434` on model host
+- Cross-machine connectivity test passed from project PC via `GET /api/tags`
+- Required models confirmed on remote host:
+  - `qwen2.5-coder:32b-instruct-q4_K_M`
+  - `nomic-embed-text`
+- End-to-end runtime smoke test successful:
+  - ChromaDB reachable on `http://127.0.0.1:8000`
+  - AgentUI reachable on `http://localhost:3000`
+  - Chat flow returns answers from remote Ollama host
 
 ## 8) Implementation Sequence
 
@@ -158,7 +172,7 @@ Use environment variables:
 - [ ] `Doc/Plan.md` created before code
 - [ ] Markdown ingestion from `E:\AIAgent` works
 - [ ] ChromaDB stores and retrieves chunks
-- [ ] Ollama network connectivity works
+- [x] Ollama network connectivity works
 - [ ] Chat answers only use retrieved docs
 - [ ] Every answer includes citations
 - [ ] Function registry is editable and executable from UI
